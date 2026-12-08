@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мини-Маркет — Площадка продаж</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px; }
+
+    /* Шапка */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 8px; }
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      cursor: default;
+      position: relative;
+    }
+    .author-alert-dot {
+      display: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      animation: pulseBadge 1.5s infinite;
+    }
+    .author-alert-dot.has-new { display: inline-block; }
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .help-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .help-btn:hover { background: var(--primary); color: #fff; }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    nav button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cart-count-pill {
+      background: var(--success);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    /* Компактная бегущая текстовая строка (не меняет высоту) */
+    .ticker-wrap {
+      background: #1e293b;
+      color: #f8fafc;
+      overflow: hidden;
+      white-space: nowrap;
+      height: 38px;
+      line-height: 38px;
+      border-bottom: 2px solid var(--primary);
+      position: relative;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerMove 28s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item {
+      display: inline-block;
+      margin-right: 60px;
+      font-size: 14px;
+    }
+    .ticker-badge {
+      background: var(--warning);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 8px;
+      text-transform: uppercase;
+    }
+    .ticker-item a {
+      color: #60a5fa;
+      text-decoration: underline;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    @keyframes tickerMove {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    /* Отдельный блок для аудио- и видеорекламы */
+    .media-ads-strip {
+      display: none;
+      margin-bottom: 18px;
+    }
+    .media-ads-strip.has-media { display: block; }
+    .media-ads-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .media-ad-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .media-ad-card video,
+    .media-ad-card audio {
+      width: 100%;
+      margin-top: 8px;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+    .media-ad-card video { max-height: 220px; }
+
+    .container { max-width: 1020px; margin: 20px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Карточки и формы */
+    .box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      position: relative;
+    }
+    h2 { font-size: 20px; margin-bottom: 14px; }
+    h3 { font-size: 17px; margin-bottom: 10px; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-success { background: var(--success); }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); padding: 6px 10px; font-size: 12px; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-xs { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Блок реквизитов */
+    .requisites-card {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .req-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .req-line:last-child { border-bottom: none; }
+    .req-key { color: var(--muted); font-size: 13px; }
+    .req-val { font-weight: 700; color: var(--text); word-break: break-word; }
+
+    /* Переключатель валюты */
+    .currency-switch {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .currency-option {
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+    .currency-option.selected {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Анимашка на витрине: выглядывает с краю, моргает и убегает */
+    .peek-mascot {
+      position: fixed;
+      left: -82px;
+      bottom: 28px;
+      z-index: 150;
+      pointer-events: none;
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 999px;
+      padding: 7px 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .peek-mascot.peeking {
+      opacity: 1;
+      transform: translateX(96px);
+    }
+    .peek-eyes {
+      display: inline-block;
+      animation: blinkEyes 1.6s infinite;
+    }
+    @keyframes blinkEyes {
+      0%, 82%, 100% { transform: scaleY(1); }
+      88%, 94% { transform: scaleY(0.12); }
+    }
+
+    /* Мини-салютик ("бубух") при активации */
+    .boom-wrapper { position: relative; display: inline-block; }
+    .boom-burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 350;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boom-banner {
+      background: #0f172a;
+      color: #fef08a;
+      border: 2px solid #facc15;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      animation: boomPop 1.9s ease forwards;
+    }
+    .spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: sparkFly 1.1s ease-out forwards;
+    }
+    @keyframes boomPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      20% { transform: scale(1.12); opacity: 1; }
+      80% { transform: scale(1); opacity: 1; }
+      100% { transform: translateY(-24px) scale(0.9); opacity: 0; }
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    /* Сворачиваемая памятка в кабинете продавца */
+    details.collapsible-note {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    details.collapsible-note summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.collapsible-note summary::-webkit-details-marker { display: none; }
+    .collapsible-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .collapsible-body ul { padding-left: 18px; }
+    .collapsible-body li { margin-bottom: 5px; }
+
+    /* Сетка товаров */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #e5e7eb;
+    }
+    .product-body { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+    .product-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .product-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; flex-grow: 1; }
+    .product-seller { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .product-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .price-tag { font-size: 18px; font-weight: 800; color: var(--success); }
+
+    /* Корзинка */
+    .cart-item {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-left { display: flex; gap: 12px; align-items: center; flex: 1; min-width: 220px; }
+    .cart-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #e5e7eb;
+    }
+    .cart-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .callback-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    /* Таблицы и статусы */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 600; }
+
+    tr.shadow-item {
+      background: #f3f4f6;
+      color: #9ca3af;
+      opacity: 0.78;
+    }
+
+    .status-active {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-shadow {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .status-call {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-order {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    /* Комментарии и поступления */
+    .comment-item { padding: 12px; border-bottom: 1px solid var(--border); }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+
+    .incoming-alert {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* Квитанция / товарный чек */
+    .receipt-box {
+      border: 2px dashed #9ca3af;
+      background: #fafafa;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 12px 0 16px;
+      font-size: 14px;
+    }
+    .receipt-title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      border-bottom: 1px dashed #d1d5db;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .receipt-row span:first-child { color: var(--muted); }
+    .receipt-row span:last-child { font-weight: 600; text-align: right; }
+    .receipt-items {
+      border-top: 1px dashed #d1d5db;
+      border-bottom: 1px dashed #d1d5db;
+      padding: 8px 0;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    .receipt-total {
+      padding-top: 6px;
+      margin-top: 6px;
+      font-size: 16px;
+      color: var(--success);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receiptModal, #receiptPrintableArea, #receiptPrintableArea * {
+        visibility: visible;
+      }
+      #receiptModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: #fff;
+        padding: 0;
+      }
+      #receiptModal .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo" onclick="handleSecretTrigger()">
+      🛍️ Мини-Маркет
+      <span class="author-alert-dot" id="authorNewIncomeBadge" title="Новое поступление"></span>
+    </div>
+    <button class="help-btn" onclick="openHelpModal()" title="Справка: о сайте, тарифах и инструкции">?</button>
+  </div>
+  <nav>
+    <button id="nav-storefront" class="active" onclick="switchTab('storefront', this)">Витрина товаров</button>
+    <button id="nav-cart" onclick="switchTab('cart', this)">
+      🛒 Корзинка <span class="cart-count-pill" id="headerCartCount">0</span>
+    </button>
+    <button id="nav-seller" onclick="switchTab('seller', this)">Кабинет продавца / Реклама</button>
+  </nav>
+</header>
+
+<!-- Компактная бегущая текстовая строка (не меняет высоту) -->
+<div class="ticker-wrap" id="adTickerWrap" style="display:none;">
+  <div class="ticker-track" id="adTickerTrack"></div>
+</div>
+
+<!-- Анимашка-подглядыватель на витрине -->
+<div class="peek-mascot" id="peekMascot" aria-hidden="true">
+  <span class="peek-eyes">👀</span>
+  <span>Псс, выбрал что-нибудь?</span>
+</div>
+
+<div class="container">
+
+  <!-- Отдельный блок для аудио- и видеорекламы (не ломает бегущую строку) -->
+  <div class="media-ads-strip" id="mediaAdsStrip">
+    <div class="box" style="margin-bottom:0; padding:14px 16px;">
+      <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:10px;">
+        🎬 Аудио и видео промо-ролики продавцов
+      </div>
+      <div class="media-ads-grid" id="mediaAdsGrid"></div>
+    </div>
+  </div>
+
+  <!-- 1. ВИТРИНА ДЛЯ ПОКУПАТЕЛЕЙ -->
+  <div id="tab-storefront" class="section active">
+    <div class="box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 style="margin:0;">Каталог товаров</h2>
+        <span style="font-size:13px; color:var(--muted);">Актуальные предложения от продавцов — без обязательной регистрации для покупателей</span>
+      </div>
+      <input type="text" id="searchInput" placeholder="Поиск товара..." style="max-width:250px;" oninput="renderProducts()">
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+
+    <!-- Свободные комментарии от клиентов -->
+    <div class="box" style="margin-top: 28px;">
+      <h3>💬 Отзывы и впечатления о сайте</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Понравилось пользоваться площадкой или есть пожелания? Оставьте свободный отзыв:
+      </p>
+      <div class="form-group" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="commentAuthor" placeholder="Ваше имя (необязательно)" style="flex:1; min-width:160px;">
+        <input type="text" id="commentText" placeholder="Напишите ваш отзыв..." style="flex:3; min-width:220px;">
+        <button class="btn" onclick="addComment()">Оставить отзыв</button>
+      </div>
+      <div id="commentsList"></div>
+    </div>
+  </div>
+
+  <!-- 1.5. КОРЗИНКА ПОКУПАТЕЛЯ, ДОСТАВКА И ЗАКАЗ ЗВОНКА -->
+  <div id="tab-cart" class="section">
+    <div class="box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2 style="margin:0;">🛒 Ваша корзинка</h2>
+        <span style="font-size:13px; color:var(--muted);">Проверьте количество, готовую сумму к оплате, укажите доставку или закажите звонок продавца</span>
+      </div>
+      <button class="btn btn-outline" onclick="switchTab('storefront', document.getElementById('nav-storefront'))">
+        ← Продолжить покупки на витрине
+      </button>
+    </div>
+
+    <div class="cart-layout">
+      <div class="box">
+        <h3>Выбранные товары</h3>
+        <div id="cartItemsList"></div>
+        <div id="cartTotalsBox" style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px; font-weight:800; font-size:16px;"></div>
+      </div>
+
+      <div class="box">
+        <h3>📦 Оформление отправки (без паролей)</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          Укажите данные для отправки посылки (например, Нова Пошта) или свяжитесь с продавцом напрямую.
+        </p>
+
+        <div id="sellerContactHint" class="info-banner" style="display:none;"></div>
+
+        <div class="form-group">
+          <label>Ваше имя</label>
+          <input type="text" id="cartBuyerName" placeholder="Как к вам обращаться?">
+        </div>
+        <div class="form-group">
+          <label>Телефон или мессенджер</label>
+          <input type="text" id="cartBuyerPhone" placeholder="+380... или @username">
+        </div>
+        <div class="form-group">
+          <label>Служба доставки / ссылка</label>
+          <select id="cartDeliveryMethod">
+            <option value="Нова Пошта (Отделение / Почтомат)">Нова Пошта (Отделение / Почтомат)</option>
+            <option value="Нова Пошта (Адресная доставка)">Нова Пошта (Адресная доставка)</option>
+            <option value="Укрпошта">Укрпошта</option>
+            <option value="Другая почтовая служба / ссылка">Другая почтовая служба / ссылка</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Город, номер отделения / адрес или почтовая ссылка</label>
+          <input type="text" id="cartDeliveryAddress" placeholder="Например: Киев, Нова Пошта №12 или ссылка">
+        </div>
+
+        <button class="btn btn-success" style="width:100%;" onclick="submitCartOrder()">
+          Оформить заказ и получить товарный чек
+        </button>
+
+        <div class="callback-box">
+          <h3 style="margin-bottom:6px;">📞 Не получается оформить или нужна консультация?</h3>
+          <p style="font-size:13px; color:var(--text); margin-bottom:10px;">
+            Закажите обратный звонок: укажите телефон и комментарий — продавец перезвонит, уточнит детали, проведёт консультацию и поможет завершить заказ.
+          </p>
+          <div class="form-group" style="margin-bottom:8px;">
+            <input type="text" id="callbackPhone" placeholder="Ваш телефон для звонка (+380...)">
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="text" id="callbackComment" placeholder="Комментарий или вопрос по товару / доставке...">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-warning" onclick="requestCallback()">Заказать звонок продавца</button>
+            <button class="btn btn-outline" onclick="switchTab('storefront', document.getElementById('nav-storefront'))">
+              Выбрать еще товар
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. КАБИНЕТ ПРОДАВЦА И РЕКЛАМОДАТЕЛЯ -->
+  <div id="tab-seller" class="section">
+    <!-- Экран 1: Единые услуги сайта и регистрация/вход -->
+    <div id="sellerAuthBlock">
+      <div class="box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h2 style="margin:0;">📋 Единый тариф и регистрация продавца</h2>
+          <button type="button" class="btn btn-outline" onclick="openHelpModal()">❓ Подробная справка и правила</button>
+        </div>
+        <p style="font-size:14px; margin-bottom:12px;" id="sellerIntroText"></p>
+
+        <div class="info-banner" id="ratesInfoBanner"></div>
+
+        <div style="margin-bottom:15px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px;">
+            <input type="checkbox" id="agreeTerms" style="width:18px; height:18px;">
+            Я ознакомился(лась) со справкой, единым тарифом и правилами работы на сайте
+          </label>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
+          <div>
+            <h3>Регистрация</h3>
+            <div class="form-group">
+              <label>Название магазина / Агентства / Компании / Имя</label>
+              <input type="text" id="regName" placeholder="Например: Global Store / Магазин Техники">
+            </div>
+            <div class="form-group">
+              <label>Телефон, Telegram или Email для связи</label>
+              <input type="text" id="regContact" placeholder="+380... или @username">
+            </div>
+            <div class="form-group">
+              <label>Валюта работы (удобная для цен и расчёта)</label>
+              <div class="currency-switch" id="regCurrencySwitch">
+                <button type="button" class="currency-option selected" data-curr="UAH" onclick="selectCurrency('reg', 'UAH')">₴ ГРН</button>
+                <button type="button" class="currency-option" data-curr="USD" onclick="selectCurrency('reg', 'USD')">$ USD</button>
+                <button type="button" class="currency-option" data-curr="EUR" onclick="selectCurrency('reg', 'EUR')">€ EUR</button>
+              </div>
+              <div id="regFeePreview" style="font-size:13px; color:var(--primary); font-weight:600; margin-top:6px;"></div>
+            </div>
+            <div class="form-group">
+              <label>Придумайте пароль</label>
+              <input type="password" id="regPass" placeholder="Пароль">
+            </div>
+            <button class="btn btn-success" onclick="registerSeller()">Зарегистрироваться и перейти к оплате</button>
+          </div>
+
+          <div>
+            <h3>Вход в кабинет</h3>
+            <div class="form-group">
+              <label>Телефон / Контакт или Название</label>
+              <input type="text" id="loginContact" placeholder="Ваш логин">
+            </div>
+            <div class="form-group">
+              <label>Пароль</label>
+              <input type="password" id="loginPass" placeholder="Ваш пароль">
+            </div>
+            <button class="btn" onclick="loginSeller()">Войти</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Экран 2: Рабочий кабинет продавца -->
+    <div id="sellerDashboard" style="display:none;">
+      <div class="box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">Кабинет: <span id="currentSellerName"></span></h2>
+          <span style="font-size:13px; color:var(--muted);" id="currentSellerContact"></span>
+          <div id="sellerAccessStatusText" style="font-size:13px; font-weight:700; margin-top:4px;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success" id="payActivateAccessBtn" onclick="payAndActivateAccess()">
+            💳 Оплатить и открыть доступ
+          </button>
+          <button class="btn btn-outline" onclick="logoutSeller()">Выйти</button>
+        </div>
+      </div>
+
+      <!-- Сворачиваемая памятка о правилах и условиях -->
+      <details class="collapsible-note">
+        <summary>
+          <span>📌 Памятка: правила, единый тариф и продление (нажмите, чтобы раскрыть)</span>
+          <span style="font-size:12px; color:var(--primary);">Раскрыть / Свернуть</span>
+        </summary>
+        <div class="collapsible-body" id="sellerCollapsibleBody"></div>
+      </details>
+
+      <!-- Выбор валюты и расчёт продления / доступа -->
+      <div class="box">
+        <label>Валюта работы (можно переключать для товаров и расчёта тарифа):</label>
+        <div class="currency-switch" id="prodCurrencySwitch" style="margin-bottom:10px;">
+          <button type="button" class="currency-option selected" data-curr="UAH" onclick="selectCurrency('prod', 'UAH')">₴ ГРН</button>
+          <button type="button" class="currency-option" data-curr="USD" onclick="selectCurrency('prod', 'USD')">$ USD</button>
+          <button type="button" class="currency-option" data-curr="EUR" onclick="selectCurrency('prod', 'EUR')">€ EUR</button>
+        </div>
+        <div id="prodFeeNotice" class="info-banner" style="margin-bottom:12px;"></div>
+
+        <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+          <div class="form-group" style="margin-bottom:0; min-width:190px;">
+            <label>Срок доступа / продления (дней)</label>
+            <select id="periodDaysSelect" onchange="handleDaysSelectChange()">
+              <option value="3" selected>3 дня (базовый цикл)</option>
+              <option value="4">4 дня</option>
+              <option value="6">6 дней</option>
+              <option value="7">7 дней</option>
+              <option value="10">10 дней</option>
+              <option value="custom">Своё число дней...</option>
+            </select>
+          </div>
+          <div class="form-group" id="customDaysWrap" style="margin-bottom:0; width:130px; display:none;">
+            <label>Кол-во дней</label>
+            <input type="number" id="customDaysInput" min="1" max="365" value="5" oninput="updateProdFeeNotice()">
+          </div>
+          <div id="calculatedPeriodCost" style="font-size:15px; font-weight:800; color:var(--primary); padding-bottom:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Два блока рядом: Выкладка товара и Подача рекламы -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+        <!-- Выкладка товара (активируется после подтверждения оплаты) -->
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <h3 style="margin:0;">
+              <span class="boom-wrapper">
+                <button type="button" class="btn btn-success" id="plusAddProductBtn" onclick="addProduct()" disabled>
+                  + Выложить товар
+                </button>
+              </span>
+            </h3>
+            <span id="plusLockHint" style="font-size:12px; color:var(--muted);">Доступно после оплаты</span>
+          </div>
+          <div class="form-group">
+            <label>Название товара</label>
+            <input type="text" id="prodTitle" placeholder="Например: Кроссовки Nike">
+          </div>
+          <div class="form-group">
+            <label>Цена товара (<span id="priceCurrLabel">₴ ГРН</span>)</label>
+            <input type="number" id="prodPrice" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>Описание</label>
+            <textarea id="prodDesc" rows="2" placeholder="Характеристики, состояние..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Фото (файл или ссылка)</label>
+            <input type="file" id="prodImageFile" accept="image/*" style="margin-bottom:6px;">
+            <input type="text" id="prodImageUrl" placeholder="https://...">
+          </div>
+          <button type="button" class="btn btn-success" id="submitProductBtn" onclick="addProduct()" disabled>
+            Опубликовать товар на витрину
+          </button>
+        </div>
+
+        <!-- Подача рекламы: текст в строку ИЛИ аудио/видео в отдельный блок -->
+        <div class="box">
+          <h3>📢 Реклама (текст в строку / аудио или видео)</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+            Открывается после оплаты и подтверждения транзакции: текст бежит в верхней строке, а аудио/видео воспроизводится в отдельном медиаблоке.
+          </p>
+          <div class="form-group">
+            <label>Формат рекламы</label>
+            <select id="adFormatSelect" onchange="toggleAdFormatFields()">
+              <option value="text">Текстовая бегущая строка</option>
+              <option value="audio">Аудиоролик (файл)</option>
+              <option value="video">Видеоролик (файл)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Текст или подпись к объявлению</label>
+            <input type="text" id="adText" placeholder="Например: Скидки 50% на автотовары в магазине АвтоМир!">
+          </div>
+          <div class="form-group" id="adLinkGroup">
+            <label>Ссылка при клике (необязательно)</label>
+            <input type="text" id="adLink" placeholder="https://... или @telegram">
+          </div>
+          <div class="form-group" id="adMediaFileGroup" style="display:none;">
+            <label id="adMediaFileLabel">Выберите аудио- или видеофайл</label>
+            <input type="file" id="adMediaFile">
+          </div>
+          <button type="button" class="btn btn-warning" id="submitAdBtn" onclick="addAd()" disabled>
+            Запустить рекламу (доступно после оплаты)
+          </button>
+        </div>
+      </div>
+
+      <!-- Мои товары -->
+      <div class="box">
+        <h3>📦 Мои товары (Витрина, таймер и «тень»)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>Витрина / Таймер</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="sellerProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Моя реклама -->
+      <div class="box">
+        <h3>📢 Моя реклама (строка и медиа-блок)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Формат и текст</th>
+                <th>Статус / Таймер</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="sellerAdsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Мои квитанции -->
+      <div class="box">
+        <h3>🧾 Мои квитанции об оплате</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>№ Чека</th>
+                <th>Дата</th>
+                <th>Услуга / Срок</th>
+                <th>Сумма</th>
+                <th>Действует до</th>
+                <th>Чек</th>
+              </tr>
+            </thead>
+            <tbody id="sellerReceiptsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Клиентская база -->
+      <div class="box">
+        <h3>👥 Клиентская база (Заказы и запросы на звонок)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата / Тип</th>
+                <th>Клиент и контакт</th>
+                <th>Доставка / Комментарий</th>
+                <th>Товары / Сумма</th>
+              </tr>
+            </thead>
+            <tbody id="sellerClientsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. СКРЫТЫЙ КАБИНЕТ АВТОРА ПЛОЩАДКИ -->
+  <div id="tab-author" class="section">
+    <div class="box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin:0;">👑 Кабинет Автора площадки</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-warning" onclick="simulateTimePass()">⏩ Тест: перемотать время (+3 дня)</button>
+          <button class="btn btn-outline" onclick="switchTab('storefront', document.getElementById('nav-storefront'))">Выйти на витрину</button>
+        </div>
+      </div>
+
+      <div id="authorLatestIncomeBox" class="incoming-alert" style="display:none;"></div>
+
+      <div class="stats-grid" id="authorStatsGrid"></div>
+
+      <h3>⚙️ Базовый тариф (от ₴), курсы валют и код безопасности</h3>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:14px;">
+        <div class="form-group">
+          <label>Базовый тариф за цикл (₴ ГРН)</label>
+          <input type="number" id="cfgFeeUAH" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Базовый срок (дней)</label>
+          <input type="number" id="cfgDurationDays">
+        </div>
+        <div class="form-group">
+          <label>Курс: сколько ₴ в 1 $ (ориентир НБУ)</label>
+          <input type="number" id="cfgRateUSD" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Курс: сколько ₴ в 1 € (ориентир НБУ)</label>
+          <input type="number" id="cfgRateEUR" step="0.01">
+        </div>
+      </div>
+
+      <div class="form-group" style="max-width:340px; margin-bottom:16px;">
+        <label>🔐 Код безопасности Автора</label>
+        <input type="text" id="cfgAuthorPassword" placeholder="Новый пароль входа">
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+      <h3>💳 Реквизиты для приёма оплат (выбор способа, банка и отдельных полей)</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+        Выберите удобный вариант: только номер карты с банком, полные реквизиты (ФИО, IBAN/счёт с пробелами, ИНН/ЄДРПОУ) или произвольный текст.
+      </p>
+
+      <div class="form-group">
+        <label>Способ приёма платежей</label>
+        <div class="currency-switch" id="reqModeSwitch">
+          <button type="button" class="currency-option selected" data-mode="card" onclick="selectRequisitesMode('card')">💳 Карта банка</button>
+          <button type="button" class="currency-option" data-mode="iban" onclick="selectRequisitesMode('iban')">🏦 Полные реквизиты (IBAN / счёт)</button>
+          <button type="button" class="currency-option" data-mode="custom" onclick="selectRequisitesMode('custom')">📝 Другой способ / вручную</button>
+        </div>
+      </div>
+
+      <!-- Поля для режима "Карта банка" -->
+      <div id="reqFieldsCard" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Выберите банк</label>
+          <select id="cfgCardBank" onchange="toggleOtherBankInput('card')">
+            <option value="ПриватБанк">ПриватБанк</option>
+            <option value="Monobank">Monobank</option>
+            <option value="Ощадбанк">Ощадбанк</option>
+            <option value="ПУМБ">ПУМБ</option>
+            <option value="Райффайзен Банк">Райффайзен Банк</option>
+            <option value="А-Банк">А-Банк</option>
+            <option value="Укрсиббанк">Укрсиббанк</option>
+            <option value="other">Другой банк (указать вручную)...</option>
+          </select>
+        </div>
+        <div class="form-group" id="cfgCardOtherBankWrap" style="margin-bottom:0; display:none;">
+          <label>Название вашего банка</label>
+          <input type="text" id="cfgCardOtherBank" placeholder="Например: Sense Bank">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Номер карты (можно с пробелами или без)</label>
+          <input type="text" id="cfgCardNumber" placeholder="4149 4991 0000 0000">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Получатель (ФИО — необязательно)</label>
+          <input type="text" id="cfgCardHolder" placeholder="Например: Иванов Иван Иванович">
+        </div>
+      </div>
+
+      <!-- Поля для режима "Полные реквизиты (IBAN / счёт)" -->
+      <div id="reqFieldsIban" style="display:none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Банк получателя</label>
+          <select id="cfgIbanBank" onchange="toggleOtherBankInput('iban')">
+            <option value="ПриватБанк">ПриватБанк</option>
+            <option value="Monobank">Monobank</option>
+            <option value="Ощадбанк">Ощадбанк</option>
+            <option value="ПУМБ">ПУМБ</option>
+            <option value="Райффайзен Банк">Райффайзен Банк</option>
+            <option value="А-Банк">А-Банк</option>
+            <option value="Укрсиббанк">Укрсиббанк</option>
+            <option value="other">Другой банк (указать вручную)...</option>
+          </select>
+        </div>
+        <div class="form-group" id="cfgIbanOtherBankWrap" style="margin-bottom:0; display:none;">
+          <label>Название вашего банка</label>
+          <input type="text" id="cfgIbanOtherBank" placeholder="Название банка">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Получатель (ФИО полностью или ФОП / компания)</label>
+          <input type="text" id="cfgIbanRecipient" placeholder="Например: Иванов Иван Иванович">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>IBAN / Банковский счёт (с пробелами или без)</label>
+          <input type="text" id="cfgIbanAccount" placeholder="UA21 3052 9900 0002 6000 0000 00000">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>РНОКПП (ИНН) / ЄДРПОУ</label>
+          <input type="text" id="cfgIbanTaxId" placeholder="1234567890">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Назначение платежа (необязательно)</label>
+          <input type="text" id="cfgIbanPurpose" placeholder="Оплата услуг размещения на сайте">
+        </div>
+      </div>
+
+      <!-- Поля для режима "Другой способ / вручную" -->
+      <div id="reqFieldsCustom" style="display:none; margin-bottom:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Произвольные реквизиты (кошелёк, телефон для перевода, любые строки)</label>
+          <textarea id="cfgCustomRequisites" rows="3" placeholder="Укажите банк, получателя, номер счёта или кошелька в удобном виде..."></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-success" onclick="saveAuthorSettings()">Сохранить настройки, реквизиты и пароль</button>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;">
+
+      <h3>💰 Поступления в кошелёк (квитанции)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>№ Чека</th>
+              <th>Дата</th>
+              <th>От кого</th>
+              <th>Услуга / Срок</th>
+              <th>Поступление</th>
+            </tr>
+          </thead>
+          <tbody id="authorPaymentsTable"></tbody>
+        </table>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;">
+
+      <h3>🛡️ Модерация отзывов о сайте</h3>
+      <div id="authorCommentsModeration"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Модальное окно СПРАВОЧНИКА (?) -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal">
+    <h2 style="margin-bottom:8px;">❓ Справка: о сайте, тарифах и инструкции</h2>
+    <p style="font-size:14px; color:var(--muted); margin-bottom:12px;">
+      <strong>Мини-Маркет</strong> — площадка, где покупатели оформляют заказы в корзинке или заказывают звонок продавца без лишних аккаунтов, а продавцы и компании управляют товарами и рекламой по единому тарифу.
+    </p>
+
+    <div class="info-banner" id="helpRatesSummary"></div>
+
+    <h3 style="font-size:15px;">Как устроена работа по шагам:</h3>
+    <ol id="helpStepsList" style="padding-left:18px; font-size:13px; margin-bottom:14px; display:flex; flex-direction:column; gap:6px;"></ol>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-outline" onclick="closeHelpModal()">Закрыть</button>
+      <button type="button" class="btn btn-success" onclick="agreeAndGoToRegistration()">Согласен(а) с правилами → К регистрации</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно ТОВАРНОГО ЧЕКА / КВИТАНЦИИ -->
+<div class="modal-backdrop" id="receiptModal">
+  <div class="modal">
+    <div id="receiptPrintableArea" class="receipt-box">
+      <div class="receipt-title"><span id="rcpHeading">Товарный чек</span> №<span id="rcpNum"></span></div>
+      <div id="rcpContent"></div>
+    </div>
+    <div class="no-print" style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Распечатать / Сохранить PDF</button>
+      <button class="btn btn-success" onclick="closeReceiptModal()">Готово</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Мини-Маркет <span onclick="handleSecretTrigger()">©</span> 2026
+</footer>
+
+<script>
+  const CURR_SYMBOLS = { UAH: '₴', USD: '$', EUR: '€' };
+  const CURR_NAMES = { UAH: '₴ ГРН', USD: '$ USD', EUR: '€ EUR' };
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const KNOWN_BANKS = ['ПриватБанк', 'Monobank', 'Ощадбанк', 'ПУМБ', 'Райффайзен Банк', 'А-Банк', 'Укрсиббанк'];
+
+  let state = JSON.parse(localStorage.getItem('miniMarketV7')) || {
+    settings: {
+      feeUAH: 20,
+      rateUSD: 41.5,
+      rateEUR: 45.0,
+      durationDays: 3,
+      paymentDetails: 'ПриватБанк • Карта: 4149 0000 0000 0000',
+      requisites: {
+        mode: 'card',
+        cardBank: 'ПриватБанк',
+        cardOtherBank: '',
+        cardNumber: '4149 0000 0000 0000',
+        cardHolder: '',
+        ibanBank: 'ПриватБанк',
+        ibanOtherBank: '',
+        ibanRecipient: '',
+        ibanAccount: '',
+        ibanTaxId: '',
+        ibanPurpose: '',
+        customText: ''
+      },
+      authorPassword: '1234'
+    },
+    sellers: [
+      {
+        id: 1,
+        name: 'ТехноЛавка',
+        contact: '@technolavka',
+        pass: '1111',
+        defaultCurr: 'UAH',
+        paidUntil: Date.now() + 3 * DAY_MS,
+        paymentVerified: true
+      }
+    ],
+    products: [
+      {
+        id: 101,
+        sellerId: 1,
+        sellerName: 'ТехноЛавка',
+        title: 'Смарт-часы Ultra',
+        price: 1450,
+        currency: 'UAH',
+        desc: 'Новые, в упаковке, держат заряд до 7 дней.',
+        img: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=60',
+        expiresAt: Date.now() + 3 * DAY_MS,
+        hiddenBySeller: false
+      }
+    ],
+    ads: [
+      {
+        id: 201,
+        sellerId: 1,
+        sellerName: 'ТехноЛавка',
+        format: 'text',
+        text: '🔥 Распродажа аксессуаров и гаджетов в ТехноЛавке! Успейте заказать!',
+        link: '',
+        mediaData: '',
+        currency: 'UAH',
+        expiresAt: Date.now() + 3 * DAY_MS
+      }
+    ],
+    orders: [],
+    payments: [
+      {
+        receiptNo: '1001',
+        date: new Date().toLocaleString('ru-RU'),
+        sellerId: 1,
+        sellerName: 'ТехноЛавка',
+        type: 'Единый доступ и размещение (3 дн.)',
+        days: 3,
+        expiresText: new Date(Date.now() + 3 * DAY_MS).toLocaleString('ru-RU'),
+        amount: 20,
+        uahEquivalent: 20,
+        currency: 'UAH',
+        requisites: 'ПриватБанк • Карта: 4149 0000 0000 0000',
+        seenByAuthor: false
+      }
+    ],
+    comments: [
+      { id: 1, author: 'Олег', text: 'Отличный мини-магазин, всё просто и без лишней возни!', date: '02.12.2026' }
+    ]
+  };
+
+  if (!state.settings.requisites) {
+    state.settings.requisites = {
+      mode: 'custom',
+      cardBank: 'ПриватБанк',
+      cardOtherBank: '',
+      cardNumber: '',
+      cardHolder: '',
+      ibanBank: 'ПриватБанк',
+      ibanOtherBank: '',
+      ibanRecipient: '',
+      ibanAccount: '',
+      ibanTaxId: '',
+      ibanPurpose: '',
+      customText: state.settings.paymentDetails || ''
+    };
+  }
+
+  let cart = JSON.parse(localStorage.getItem('miniMarketCartV7')) || [];
+  let currentSeller = JSON.parse(localStorage.getItem('miniMarketSellerV7')) || null;
+  let selectedRegCurr = 'UAH';
+  let selectedProdCurr = 'UAH';
+  let selectedReqMode = state.settings.requisites.mode || 'card';
+
+  function saveState() {
+    localStorage.setItem('miniMarketV7', JSON.stringify(state));
+    updateAuthorAlertBadge();
+  }
+
+  function saveCart() {
+    localStorage.setItem('miniMarketCartV7', JSON.stringify(cart));
+    updateCartBadge();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function copyTextToClipboard(text, btnEl) {
+    if (!text) return;
+    const finish = () => {
+      if (btnEl) {
+        const old = btnEl.innerText;
+        btnEl.innerText = '✓ Скопировано';
+        setTimeout(() => { btnEl.innerText = old; }, 1400);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(finish).catch(() => {
+        fallbackCopy(text);
+        finish();
+      });
+    } else {
+      fallbackCopy(text);
+      finish();
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+
+  function getResolvedBankName(bankSelectVal, otherBankVal) {
+    if (bankSelectVal === 'other') return (otherBankVal || '').trim() || 'Банк';
+    return bankSelectVal || '';
+  }
+
+  function getFormattedRequisitesText() {
+    const r = state.settings.requisites || {};
+    if (r.mode === 'card') {
+      const bank = getResolvedBankName(r.cardBank, r.cardOtherBank);
+      const parts = [];
+      if (bank) parts.push(`Банк: ${bank}`);
+      if (r.cardNumber) parts.push(`Карта: ${r.cardNumber}`);
+      if (r.cardHolder) parts.push(`Получатель: ${r.cardHolder}`);
+      return parts.join(' | ') || state.settings.paymentDetails || 'Реквизиты не указаны';
+    }
+    if (r.mode === 'iban') {
+      const bank = getResolvedBankName(r.ibanBank, r.ibanOtherBank);
+      const parts = [];
+      if (bank) parts.push(`Банк: ${bank}`);
+      if (r.ibanRecipient) parts.push(`Получатель: ${r.ibanRecipient}`);
+      if (r.ibanAccount) parts.push(`IBAN / Счёт: ${r.ibanAccount}`);
+      if (r.ibanTaxId) parts.push(`ИНН / ЄДРПОУ: ${r.ibanTaxId}`);
+      if (r.ibanPurpose) parts.push(`Назначение: ${r.ibanPurpose}`);
+      return parts.join(' | ') || state.settings.paymentDetails || 'Реквизиты не указаны';
+    }
+    return (r.customText || state.settings.paymentDetails || 'Реквизиты не указаны').trim();
+  }
+
+  function buildRequisitesHtmlCard() {
+    const r = state.settings.requisites || {};
+    const rows = [];
+
+    if (r.mode === 'card') {
+      const bank = getResolvedBankName(r.cardBank, r.cardOtherBank);
+      if (bank) {
+        rows.push(`<div class="req-line"><span class="req-key">Банк:</span><span class="req-val">${escapeHtml(bank)}</span></div>`);
+      }
+      if (r.cardNumber) {
+        const cleanNum = r.cardNumber.replace(/\s+/g, '');
+        rows.push(`
+          <div class="req-line">
+            <span class="req-key">Номер карты:</span>
+            <span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="req-val">${escapeHtml(r.cardNumber)}</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="copyTextToClipboard('${escapeHtml(cleanNum)}', this)">Скопировать карту</button>
+            </span>
+          </div>
+        `);
+      }
+      if (r.cardHolder) {
+        rows.push(`<div class="req-line"><span class="req-key">Получатель:</span><span class="req-val">${escapeHtml(r.cardHolder)}</span></div>`);
+      }
+    } else if (r.mode === 'iban') {
+      const bank = getResolvedBankName(r.ibanBank, r.ibanOtherBank);
+      if (bank) {
+        rows.push(`<div class="req-line"><span class="req-key">Банк:</span><span class="req-val">${escapeHtml(bank)}</span></div>`);
+      }
+      if (r.ibanRecipient) {
+        rows.push(`
+          <div class="req-line">
+            <span class="req-key">Получатель:</span>
+            <span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="req-val">${escapeHtml(r.ibanRecipient)}</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="copyTextToClipboard('${escapeHtml(r.ibanRecipient)}', this)">Копировать</button>
+            </span>
+          </div>
+        `);
+      }
+      if (r.ibanAccount) {
+        const cleanIban = r.ibanAccount.replace(/\s+/g, '');
+        rows.push(`
+          <div class="req-line">
+            <span class="req-key">IBAN / Счёт:</span>
+            <span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="req-val">${escapeHtml(r.ibanAccount)}</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="copyTextToClipboard('${escapeHtml(cleanIban)}', this)">Скопировать счёт</button>
+            </span>
+          </div>
+        `);
+      }
+      if (r.ibanTaxId) {
+        rows.push(`
+          <div class="req-line">
+            <span class="req-key">ИНН / ЄДРПОУ:</span>
+            <span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="req-val">${escapeHtml(r.ibanTaxId)}</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="copyTextToClipboard('${escapeHtml(r.ibanTaxId)}', this)">Копировать</button>
+            </span>
+          </div>
+        `);
+      }
+      if (r.ibanPurpose) {
+        rows.push(`<div class="req-line"><span class="req-key">Назначение платежа:</span><span class="req-val">${escapeHtml(r.ibanPurpose)}</span></div>`);
+      }
+    }
+
+    if (rows.length === 0) {
+      const fallback = escapeHtml(getFormattedRequisitesText()).replace(/\n/g, '<br>');
+      rows.push(`<div class="req-line"><span class="req-val">${fallback}</span></div>`);
+    }
+
+    const fullTextEscaped = escapeHtml(getFormattedRequisitesText()).replace(/\n/g, ' ');
+    return `
+      <div class="requisites-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <strong style="font-size:13px; color:var(--primary);">💳 Реквизиты для перевода:</strong>
+          <button type="button" class="btn btn-outline btn-xs" onclick="copyTextToClipboard('${fullTextEscaped}', this)">Скопировать всё</button>
+        </div>
+        ${rows.join('')}
+      </div>
+    `;
+  }
+
+  function updateCartBadge() {
+    const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('headerCartCount').innerText = totalQty;
+  }
+
+  function updateAuthorAlertBadge() {
+    const unseenCount = state.payments.filter(p => !p.seenByAuthor).length;
+    const badge = document.getElementById('authorNewIncomeBadge');
+    if (unseenCount > 0) {
+      badge.classList.add('has-new');
+      badge.innerText = `+${unseenCount}`;
+    } else {
+      badge.classList.remove('has-new');
+      badge.innerText = '';
+    }
+  }
+
+  function getRemainingText(expiresAt) {
+    const diff = expiresAt - Date.now();
+    if (diff <= 0) return null;
+    const days = Math.floor(diff / DAY_MS);
+    const hours = Math.floor((diff % DAY_MS) / (60 * 60 * 1000));
+    const mins = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000));
+    return `${days} дн. ${hours} ч. ${mins} мин.`;
+  }
+
+  function getBaseFeeByCurrency(curr) {
+    const s = state.settings;
+    const baseUAH = Number(s.feeUAH) || 20;
+    if (curr === 'UAH') return Number(baseUAH.toFixed(2));
+    if (curr === 'USD') {
+      const rate = Number(s.rateUSD) || 41.5;
+      return Number((baseUAH / rate).toFixed(2));
+    }
+    const rate = Number(s.rateEUR) || 45.0;
+    return Number((baseUAH / rate).toFixed(2));
+  }
+
+  function convertToUAH(amount, curr) {
+    const val = Number(amount) || 0;
+    if (curr === 'UAH') return Number(val.toFixed(2));
+    if (curr === 'USD') return Number((val * (Number(state.settings.rateUSD) || 41.5)).toFixed(2));
+    return Number((val * (Number(state.settings.rateEUR) || 45.0)).toFixed(2));
+  }
+
+  function getSelectedDays() {
+    const sel = document.getElementById('periodDaysSelect');
+    if (!sel) return state.settings.durationDays || 3;
+    if (sel.value === 'custom') {
+      const val = parseInt(document.getElementById('customDaysInput').value, 10);
+      return val && val > 0 ? val : 3;
+    }
+    return parseInt(sel.value, 10) || 3;
+  }
+
+  function handleDaysSelectChange() {
+    const sel = document.getElementById('periodDaysSelect');
+    document.getElementById('customDaysWrap').style.display = sel.value === 'custom' ? 'block' : 'none';
+    updateProdFeeNotice();
+  }
+
+  function calculateAmountForDays(curr, days) {
+    const baseFee = getBaseFeeByCurrency(curr);
+    const baseDays = Math.max(1, parseInt(state.settings.durationDays, 10) || 3);
+    const total = (baseFee / baseDays) * days;
+    return curr === 'UAH' ? Math.round(total * 100) / 100 : Number(total.toFixed(2));
+  }
+
+  function hasActiveSellerAccess(seller) {
+    if (!seller) return false;
+    return Boolean(seller.paymentVerified) && (seller.paidUntil || 0) > Date.now();
+  }
+
+  let mascotTimer = null;
+  function schedulePeekMascot() {
+    clearTimeout(mascotTimer);
+    const delay = 14000 + Math.random() * 12000;
+    mascotTimer = setTimeout(() => {
+      const storefrontActive = document.getElementById('tab-storefront').classList.contains('active');
+      const mascot = document.getElementById('peekMascot');
+      if (storefrontActive && mascot) {
+        mascot.classList.add('peeking');
+        setTimeout(() => {
+          mascot.classList.remove('peeking');
+          schedulePeekMascot();
+        }, 2800);
+      } else {
+        schedulePeekMascot();
+      }
+    }, delay);
+  }
+
+  function triggerActivationBoom(messageText) {
+    const burst = document.createElement('div');
+    burst.className = 'boom-burst';
+
+    const banner = document.createElement('div');
+    banner.className = 'boom-banner';
+    banner.innerText = messageText || '💥 Бубух! Оплата подтверждена — доступ открыт!';
+    burst.appendChild(banner);
+
+    const colors = ['#facc15', '#22c55e', '#3b82f6', '#f97316', '#ec4899'];
+    for (let i = 0; i < 18; i++) {
+      const angle = (Math.PI * 2 * i) / 18;
+      const dist = 75 + Math.random() * 85;
+      const tx = `${Math.cos(angle) * dist}px`;
+      const ty = `${Math.sin(angle) * dist}px`;
+      const spark = document.createElement('span');
+      spark.className = 'spark';
+      spark.style.background = colors[i % colors.length];
+      spark.style.setProperty('--tx', tx);
+      spark.style.setProperty('--ty', ty);
+      burst.appendChild(spark);
+    }
+
+    document.body.appendChild(burst);
+    setTimeout(() => burst.remove(), 1950);
+  }
+
+  function refreshDynamicTexts() {
+    const s = state.settings;
+    const days = s.durationDays || 3;
+    const baseUAH = getBaseFeeByCurrency('UAH');
+    const baseUSD = getBaseFeeByCurrency('USD');
+    const baseEUR = getBaseFeeByCurrency('EUR');
+
+    const introEl = document.getElementById('sellerIntroText');
+    if (introEl) {
+      introEl.innerHTML = `После регистрации и оплаты (базово <b>${baseUAH} ₴</b> за <b>${days} дн.</b> или эквивалент в выбранной валюте) вы получаете доступ ко всем возможностям на оплаченный период: выкладке и снятию товаров, текстовой бегущей строке, а также аудио- и видеорекламе. По истечении срока размещение уходит «в тень» до продления.`;
+    }
+
+    const noteEl = document.getElementById('sellerCollapsibleBody');
+    if (noteEl) {
+      noteEl.innerHTML = `
+        <ul>
+          <li><b>Единый тариф:</b> базовый период — <b>${baseUAH} ₴</b> за <b>${days} дн.</b> (или эквивалент в выбранной валюте по курсу). После оплаты открываются товары, бегущая строка и аудио/видеореклама.</li>
+          <li><b>Управление товарами:</b> выкладывайте товары кнопкой «+» и в любой момент снимите с витрины через «Убрать с витрины», если передумали.</li>
+          <li><b>Срок и продление:</b> по окончании оплаченных дней размещение уходит «в тень». Выберите нужное число дней (3, 4, 6, 7, 10 или своё) — сумма посчитается автоматически.</li>
+          <li><b>Форматы рекламы:</b> текст бежит в компактной верхней строке (не меняя её высоты), а аудио- и видеоролики воспроизводятся в отдельном медиаблоке после оплаты.</li>
+        </ul>
+      `;
+    }
+
+    const stepsEl = document.getElementById('helpStepsList');
+    if (stepsEl) {
+      stepsEl.innerHTML = `
+        <li><b>Ознакомление и регистрация:</b> изучите правила и тарифы, отметьте согласие и зарегистрируйтесь (укажите удобную валюту — например, ₴, $ или €).</li>
+        <li><b>Оплата и проверка транзакции:</b> оплатите базовый период (<b>${baseUAH} ₴</b> за <b>${days} дн.</b> или эквивалент по курсу). После подтверждения транзакции у продавца открывается доступ к функциям.</li>
+        <li><b>Товары и реклама:</b> выкладывайте товары кнопкой «+», снимайте их с витрины при необходимости, размещайте текст в бегущей строке или аудио/видео в отдельном медиаблоке.</li>
+        <li><b>Окончание срока и продление:</b> когда оплаченные дни заканчиваются, позиция уходит «в тень». Продлить можно на нужное число дней (3, 4, 6, 7, 10 и т.д.) с автоматическим расчётом суммы.</li>
+      `;
+    }
+  }
+
+  function openHelpModal() {
+    refreshDynamicTexts();
+    const s = state.settings;
+    const baseUAH = getBaseFeeByCurrency('UAH');
+    const baseUSD = getBaseFeeByCurrency('USD');
+    const baseEUR = getBaseFeeByCurrency('EUR');
+    document.getElementById('helpRatesSummary').innerHTML = `
+      <b>Единый тариф за ${s.durationDays} дн. (доступ ко всем функциям после оплаты):</b><br>
+      • Базовая ставка в гривнах: <b>${baseUAH} ₴</b><br>
+      • Пересчёт в долларах / евро по курсу: <b>$${baseUSD}</b> / <b>€${baseEUR}</b> (курс: 1$ = ${s.rateUSD} ₴, 1€ = ${s.rateEUR} ₴)<br>
+      • Продление: доступно на <b>3, 4, 6, 7, 10</b> или своё число дней с автоматическим пересчётом суммы.
+    `;
+    document.getElementById('helpModal').classList.add('open');
+  }
+
+  function closeHelpModal() {
+    document.getElementById('helpModal').classList.remove('open');
+  }
+
+  function agreeAndGoToRegistration() {
+    closeHelpModal();
+    switchTab('seller', document.getElementById('nav-seller'));
+    const cb = document.getElementById('agreeTerms');
+    if (cb) cb.checked = true;
+    const regName = document.getElementById('regName');
+    if (regName) regName.focus();
+  }
+
+  let secretClicks = 0;
+  let secretTimer = null;
+  function handleSecretTrigger() {
+    secretClicks++;
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(() => { secretClicks = 0; }, 700);
+    if (secretClicks >= 3) {
+      secretClicks = 0;
+      const pwd = prompt('Вход для управления площадкой. Введите код безопасности:');
+      if (pwd === state.settings.authorPassword) {
+        switchTab('author');
+      } else if (pwd !== null) {
+        alert('Неверный код безопасности.');
+      }
+    }
+  }
+
+  function openSellerReceiptModal(r) {
+    document.getElementById('rcpHeading').innerText = 'Квитанция об оплате';
+    document.getElementById('rcpNum').innerText = r.receiptNo;
+    const eqRow = r.currency !== 'UAH'
+      ? `<div class="receipt-row"><span>Эквивалент в ₴:</span><span>≈ ${r.uahEquivalent} ₴</span></div>`
+      : '';
+    document.getElementById('rcpContent').innerHTML = `
+      <div class="receipt-row"><span>Площадка:</span><span>Мини-Маркет</span></div>
+      <div class="receipt-row"><span>Дата оплаты:</span><span>${r.date}</span></div>
+      <div class="receipt-row"><span>Плательщик:</span><span>${r.sellerName}</span></div>
+      <div class="receipt-row"><span>Услуга:</span><span>${r.type}</span></div>
+      <div class="receipt-row"><span>Срок:</span><span>${r.days} дн.</span></div>
+      <div class="receipt-row"><span>Активно до:</span><span>${r.expiresText}</span></div>
+      <div class="receipt-row"><span>Реквизиты:</span><span>${escapeHtml(r.requisites)}</span></div>
+      ${eqRow}
+      <div class="receipt-row receipt-total"><span>ИТОГО ОПЛАЧЕНО:</span><span>${r.amount} ${CURR_SYMBOLS[r.currency]} (${r.currency})</span></div>
+    `;
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function openGoodsReceiptModal(order) {
+    document.getElementById('rcpHeading').innerText = 'Товарный чек';
+    document.getElementById('rcpNum').innerText = order.orderNo;
+    const itemsHtml = order.items.map(it => {
+      const sym = CURR_SYMBOLS[it.currency] || '₴';
+      return `<div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+        <span>${it.title} — ${it.qty} шт. (${it.sellerName})</span>
+        <b>${it.price * it.qty} ${sym}</b>
+      </div>`;
+    }).join('');
+
+    const totalsText = Object.entries(order.totalsByCurr).map(([curr, sum]) => `${sum} ${CURR_SYMBOLS[curr] || curr}`).join(' + ');
+
+    document.getElementById('rcpContent').innerHTML = `
+      <div class="receipt-row"><span>Статус:</span><span>Заказ зафиксирован</span></div>
+      <div class="receipt-row"><span>Дата оформления:</span><span>${order.date}</span></div>
+      <div class="receipt-row"><span>Покупатель:</span><span>${order.buyerName}</span></div>
+      <div class="receipt-row"><span>Телефон / связь:</span><span>${order.buyerContact}</span></div>
+      <div class="receipt-row"><span>Доставка:</span><span>${order.deliveryMethod}</span></div>
+      <div class="receipt-row"><span>Адрес / ссылка:</span><span>${order.deliveryAddress}</span></div>
+      <div class="receipt-row"><span>Контакты продавца:</span><span>${order.sellerContactsText}</span></div>
+      <div class="receipt-items">
+        <div style="font-weight:700; margin-bottom:6px;">Состав заказа:</div>
+        ${itemsHtml}
+      </div>
+      <div class="receipt-row receipt-total"><span>СУММА К ОПЛАТЕ:</span><span>${totalsText}</span></div>
+    `;
+    document.getElementById('receiptModal').classList.add('open');
+  }
+
+  function closeReceiptModal() {
+    document.getElementById('receiptModal').classList.remove('open');
+  }
+
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    if (btnEl) {
+      btnEl.classList.add('active');
+    } else if (document.getElementById('nav-' + tabName)) {
+      document.getElementById('nav-' + tabName).classList.add('active');
+    }
+
+    if (tabName === 'storefront') {
+      renderTicker();
+      renderMediaAds();
+      renderProducts();
+      renderComments();
+      schedulePeekMascot();
+    } else if (tabName === 'cart') {
+      renderCart();
+    } else if (tabName === 'seller') {
+      updateSellerView();
+    } else if (tabName === 'author') {
+      state.payments.forEach(p => { p.seenByAuthor = true; });
+      saveState();
+      renderAuthorPanel();
+    }
+  }
+
+  function renderTicker() {
+    const activeTextAds = state.ads.filter(ad => (ad.format || 'text') === 'text' && ad.expiresAt > Date.now());
+    const wrap = document.getElementById('adTickerWrap');
+    const track = document.getElementById('adTickerTrack');
+
+    if (activeTextAds.length === 0) {
+      wrap.style.display = 'none';
+      return;
+    }
+
+    wrap.style.display = 'block';
+    track.innerHTML = activeTextAds.map(ad => {
+      const linkHtml = ad.link ? `<a href="${ad.link.startsWith('http') ? ad.link : '#'}" target="_blank">Подробнее →</a>` : '';
+      return `<span class="ticker-item"><span class="ticker-badge">Реклама</span>${ad.text}${linkHtml}</span>`;
+    }).join('');
+  }
+
+  function renderMediaAds() {
+    const activeMediaAds = state.ads.filter(ad => (ad.format === 'audio' || ad.format === 'video') && ad.expiresAt > Date.now());
+    const strip = document.getElementById('mediaAdsStrip');
+    const grid = document.getElementById('mediaAdsGrid');
+
+    if (activeMediaAds.length === 0) {
+      strip.classList.remove('has-media');
+      grid.innerHTML = '';
+      return;
+    }
+
+    strip.classList.add('has-media');
+    grid.innerHTML = activeMediaAds.map(ad => {
+      const playerHtml = ad.format === 'video'
+        ? `<video controls preload="metadata" src="${ad.mediaData}"></video>`
+        : `<audio controls preload="metadata" src="${ad.mediaData}"></audio>`;
+      const tag = ad.format === 'video' ? '🎥 Видеореклама' : '🎧 Аудиореклама';
+      return `
+        <div class="media-ad-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="badge">${tag}</span>
+            <span style="font-size:12px; color:var(--muted);">${ad.sellerName}</span>
+          </div>
+          <div style="font-weight:700; font-size:14px; margin-top:6px;">${ad.text}</div>
+          ${playerHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleAdFormatFields() {
+    const fmt = document.getElementById('adFormatSelect').value;
+    const fileGroup = document.getElementById('adMediaFileGroup');
+    const fileInput = document.getElementById('adMediaFile');
+    const fileLabel = document.getElementById('adMediaFileLabel');
+
+    if (fmt === 'text') {
+      fileGroup.style.display = 'none';
+      fileInput.removeAttribute('accept');
+    } else if (fmt === 'audio') {
+      fileGroup.style.display = 'block';
+      fileLabel.innerText = 'Выберите аудиофайл (MP3, WAV, OGG...)';
+      fileInput.setAttribute('accept', 'audio/*');
+    } else {
+      fileGroup.style.display = 'block';
+      fileLabel.innerText = 'Выберите видеоролик (MP4, WebM...)';
+      fileInput.setAttribute('accept', 'video/*');
+    }
+  }
+
+  function selectCurrency(context, curr) {
+    if (context === 'reg') {
+      selectedRegCurr = curr;
+      document.querySelectorAll('#regCurrencySwitch .currency-option').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.curr === curr);
+      });
+      updateRatesInfo();
+    } else if (context === 'prod') {
+      selectedProdCurr = curr;
+      document.querySelectorAll('#prodCurrencySwitch .currency-option').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.curr === curr);
+      });
+      document.getElementById('priceCurrLabel').innerText = CURR_NAMES[curr];
+      updateProdFeeNotice();
+    }
+  }
+
+  function updateRatesInfo() {
+    refreshDynamicTexts();
+    const s = state.settings;
+    const baseUAH = getBaseFeeByCurrency('UAH');
+    const baseUSD = getBaseFeeByCurrency('USD');
+    const baseEUR = getBaseFeeByCurrency('EUR');
+
+    document.getElementById('ratesInfoBanner').innerHTML = `
+      <strong>Единый тариф за ${s.durationDays} дн. (база ${baseUAH} ₴ с пересчётом по курсу):</strong><br>
+      • Гривна (₴): <b>${baseUAH} ₴</b> за ${s.durationDays} дн.<br>
+      • Доллар ($): <b>$${baseUSD}</b> за ${s.durationDays} дн. (курс: 1$ = ${s.rateUSD} ₴)<br>
+      • Евро (€): <b>€${baseEUR}</b> за ${s.durationDays} дн. (курс: 1€ = ${s.rateEUR} ₴)
+    `;
+
+    const fee = getBaseFeeByCurrency(selectedRegCurr);
+    const uahEq = convertToUAH(fee, selectedRegCurr);
+    const eqHint = selectedRegCurr !== 'UAH' ? ` (эквивалент ${uahEq} ₴)` : '';
+    document.getElementById('regFeePreview').innerText =
+      `Выбрана валюта ${CURR_NAMES[selectedRegCurr]} — к оплате за ${s.durationDays} дн.: ${fee} ${CURR_SYMBOLS[selectedRegCurr]}${eqHint}`;
+  }
+
+  function updateProdFeeNotice() {
+    refreshDynamicTexts();
+    const days = getSelectedDays();
+    const cost = calculateAmountForDays(selectedProdCurr, days);
+    const sym = CURR_SYMBOLS[selectedProdCurr];
+    const uahEq = convertToUAH(cost, selectedProdCurr);
+    const eqText = selectedProdCurr !== 'UAH' ? ` (эквивалент ${uahEq} ₴)` : '';
+
+    document.getElementById('prodFeeNotice').innerHTML = `
+      Единый тариф для выбранной валюты <b>${CURR_NAMES[selectedProdCurr]}</b>:
+      <b>${cost} ${sym}${eqText}</b> за <b>${days} дн.</b> (базово ${getBaseFeeByCurrency('UAH')} ₴ за ${state.settings.durationDays} дн.).
+      ${buildRequisitesHtmlCard()}
+    `;
+    document.getElementById('calculatedPeriodCost').innerText = `Итого за ${days} дн.: ${cost} ${sym}${eqText}`;
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const activeProducts = state.products.filter(p =>
+      !p.hiddenBySeller &&
+      p.expiresAt > Date.now() &&
+      p.title.toLowerCase().includes(query)
+    );
+
+    if (activeProducts.length === 0) {
+      grid.innerHTML = '<div class="box">Активных товаров на витрине сейчас нет.</div>';
+      return;
+    }
+
+    grid.innerHTML = activeProducts.map(p => {
+      const sym = CURR_SYMBOLS[p.currency] || '₴';
+      const imgUrl = p.img || 'https://via.placeholder.com/400x250?text=Без+фото';
+      return `
+        <div class="product-card">
+          <img src="${imgUrl}" class="product-img" alt="${p.title}">
+          <div class="product-body">
+            <div class="product-title">${p.title}</div>
+            <div class="product-desc">${p.desc}</div>
+            <div class="product-seller">Продавец: <b>${p.sellerName}</b> • <span class="badge">${p.currency}</span></div>
+            <div class="product-footer">
+              <div class="price-tag">${p.price} ${sym}</div>
+              <button class="btn btn-success" onclick="addToCart(${p.id})">Купить</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addToCart(prodId) {
+    const prod = state.products.find(p => p.id === prodId);
+    if (!prod) return;
+
+    const existing = cart.find(item => item.productId === prod.id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        productId: prod.id,
+        sellerId: prod.sellerId,
+        sellerName: prod.sellerName,
+        title: prod.title,
+        price: prod.price,
+        currency: prod.currency,
+        img: prod.img,
+        qty: 1
+      });
+    }
+    saveCart();
+    switchTab('cart', document.getElementById('nav-cart'));
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    saveCart();
+    renderCart();
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cartItemsList');
+    const totalsBox = document.getElementById('cartTotalsBox');
+    const hintBox = document.getElementById('sellerContactHint');
+
+    if (cart.length === 0) {
+      list.innerHTML = '<p style="color:var(--muted); font-size:14px;">Корзинка пуста. Перейдите на витрину, чтобы добавить товар.</p>';
+      totalsBox.innerHTML = '';
+      hintBox.style.display = 'none';
+      return;
+    }
+
+    list.innerHTML = cart.map((item, idx) => {
+      const sym = CURR_SYMBOLS[item.currency] || '₴';
+      const imgUrl = item.img || 'https://via.placeholder.com/100x100?text=Фото';
+      return `
+        <div class="cart-item">
+          <div class="cart-item-left">
+            <img src="${imgUrl}" class="cart-thumb" alt="${item.title}">
+            <div>
+              <div style="font-weight:700; font-size:15px;">${item.title}</div>
+              <div style="font-size:12px; color:var(--muted);">Продавец: <b>${item.sellerName}</b></div>
+              <div style="font-size:13px; color:var(--text); margin-top:2px;">
+                Количество: <b>${item.qty} шт.</b> × ${item.price} ${sym}
+              </div>
+              <div style="font-size:15px; font-weight:800; color:var(--success); margin-top:2px;">
+                Сумма: ${item.price * item.qty} ${sym}
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-danger" onclick="removeCartItem(${idx})">Убрать</button>
+        </div>
+      `;
+    }).join('');
+
+    const totalsByCurr = {};
+    cart.forEach(item => {
+      totalsByCurr[item.currency] = (totalsByCurr[item.currency] || 0) + item.price * item.qty;
+    });
+    totalsBox.innerHTML = 'Готовая сумма к оплате: ' +
+      Object.entries(totalsByCurr).map(([c, s]) => `<span style="color:var(--success);">${s} ${CURR_SYMBOLS[c] || c}</span>`).join(' + ');
+
+    const uniqueSellerIds = [...new Set(cart.map(i => i.sellerId))];
+    const contacts = uniqueSellerIds.map(sid => {
+      const sObj = state.sellers.find(s => s.id === sid);
+      return sObj ? `<b>${sObj.name}</b>: ${sObj.contact}` : null;
+    }).filter(Boolean);
+
+    if (contacts.length > 0) {
+      hintBox.style.display = 'block';
+      hintBox.innerHTML = `<b>Прямая связь с продавцом для консультации:</b><br>${contacts.join('<br>')}`;
+    } else {
+      hintBox.style.display = 'none';
+    }
+  }
+
+  function submitCartOrder() {
+    if (cart.length === 0) {
+      alert('Сначала добавьте товар в корзинку!');
+      return;
+    }
+    const name = document.getElementById('cartBuyerName').value.trim();
+    const phone = document.getElementById('cartBuyerPhone').value.trim();
+    const method = document.getElementById('cartDeliveryMethod').value;
+    const address = document.getElementById('cartDeliveryAddress').value.trim();
+
+    if (!name || !phone || !address) {
+      alert('Укажите имя, телефон/контакт и данные доставки!');
+      return;
+    }
+
+    const totalsByCurr = {};
+    cart.forEach(item => {
+      totalsByCurr[item.currency] = (totalsByCurr[item.currency] || 0) + item.price * item.qty;
+    });
+
+    const uniqueSellerIds = [...new Set(cart.map(i => i.sellerId))];
+    const sellerContactsText = uniqueSellerIds.map(sid => {
+      const sObj = state.sellers.find(s => s.id === sid);
+      return sObj ? `${sObj.name} (${sObj.contact})` : 'Продавец';
+    }).join(', ');
+
+    const orderObj = {
+      id: Date.now(),
+      orderNo: String(Math.floor(10000 + Math.random() * 90000)),
+      type: 'order',
+      date: new Date().toLocaleString('ru-RU'),
+      sellerIds: uniqueSellerIds,
+      buyerName: name,
+      buyerContact: phone,
+      deliveryMethod: method,
+      deliveryAddress: address,
+      comment: '',
+      items: cart.map(i => ({ ...i })),
+      totalsByCurr,
+      sellerContactsText
+    };
+
+    state.orders.unshift(orderObj);
+    saveState();
+
+    cart = [];
+    saveCart();
+    document.getElementById('cartBuyerName').value = '';
+    document.getElementById('cartBuyerPhone').value = '';
+    document.getElementById('cartDeliveryAddress').value = '';
+    renderCart();
+    openGoodsReceiptModal(orderObj);
+  }
+
+  function requestCallback() {
+    const phone = document.getElementById('callbackPhone').value.trim();
+    const comment = document.getElementById('callbackComment').value.trim();
+    const buyerName = document.getElementById('cartBuyerName').value.trim() || 'Клиент (заказ звонка)';
+
+    if (!phone) {
+      alert('Укажите ваш номер телефона, чтобы продавец мог перезвонить!');
+      return;
+    }
+
+    const uniqueSellerIds = cart.length > 0
+      ? [...new Set(cart.map(i => i.sellerId))]
+      : (state.sellers[0] ? [state.sellers[0].id] : []);
+
+    const totalsByCurr = {};
+    cart.forEach(item => {
+      totalsByCurr[item.currency] = (totalsByCurr[item.currency] || 0) + item.price * item.qty;
+    });
+
+    state.orders.unshift({
+      id: Date.now(),
+      orderNo: String(Math.floor(10000 + Math.random() * 90000)),
+      type: 'callback',
+      date: new Date().toLocaleString('ru-RU'),
+      sellerIds: uniqueSellerIds,
+      buyerName,
+      buyerContact: phone,
+      deliveryMethod: 'Требуется звонок / консультация',
+      deliveryAddress: '',
+      comment: comment || 'Покупатель просит перезвонить и проконсультировать по заказу',
+      items: cart.map(i => ({ ...i })),
+      totalsByCurr
+    });
+
+    saveState();
+    document.getElementById('callbackPhone').value = '';
+    document.getElementById('callbackComment').value = '';
+    alert('Запрос на звонок отправлен продавцу! Он перезвонит вам и поможет с оформлением.');
+  }
+
+  function renderComments() {
+    const list = document.getElementById('commentsList');
+    if (state.comments.length === 0) {
+      list.innerHTML = '<p style="color:var(--muted); font-size:14px;">Пока нет отзывов.</p>';
+      return;
+    }
+    list.innerHTML = state.comments.map(c => `
+      <div class="comment-item">
+        <div class="comment-header">
+          <strong>${c.author}</strong>
+          <span style="color:var(--muted);">${c.date}</span>
+        </div>
+        <div style="font-size:14px;">${c.text}</div>
+      </div>
+    `).join('');
+  }
+
+  function addComment() {
+    const author = document.getElementById('commentAuthor').value.trim() || 'Покупатель';
+    const text = document.getElementById('commentText').value.trim();
+    if (!text) return;
+
+    state.comments.unshift({
+      id: Date.now(),
+      author,
+      text,
+      date: new Date().toLocaleDateString('ru-RU')
+    });
+    saveState();
+    document.getElementById('commentText').value = '';
+    renderComments();
+  }
+
+  function registerSeller() {
+    if (!document.getElementById('agreeTerms').checked) {
+      alert('Поставьте галочку, что вы ознакомились со справкой и правилами сайта.');
+      return;
+    }
+    const name = document.getElementById('regName').value.trim();
+    const contact = document.getElementById('regContact').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+
+    if (!name || !contact || !pass) {
+      alert('Заполните все поля!');
+      return;
+    }
+
+    const newSeller = {
+      id: Date.now(),
+      name,
+      contact,
+      pass,
+      defaultCurr: selectedRegCurr,
+      paidUntil: 0,
+      paymentVerified: false
+    };
+    state.sellers.push(newSeller);
+    saveState();
+
+    currentSeller = newSeller;
+    localStorage.setItem('miniMarketSellerV7', JSON.stringify(currentSeller));
+    selectCurrency('prod', selectedRegCurr);
+    updateSellerView();
+    alert('Аккаунт создан! Теперь нажмите «Оплатить и открыть доступ» — после проверки транзакции откроются все функции.');
+  }
+
+  function loginSeller() {
+    const login = document.getElementById('loginContact').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const found = state.sellers.find(s => (s.contact === login || s.name === login) && s.pass === pass);
+
+    if (!found) {
+      alert('Неверный логин или пароль.');
+      return;
+    }
+    currentSeller = found;
+    localStorage.setItem('miniMarketSellerV7', JSON.stringify(currentSeller));
+    selectCurrency('prod', found.defaultCurr || 'UAH');
+    updateSellerView();
+  }
+
+  function logoutSeller() {
+    currentSeller = null;
+    localStorage.removeItem('miniMarketSellerV7');
+    updateSellerView();
+  }
+
+  function syncCurrentSellerFromState() {
+    if (!currentSeller) return null;
+    const fresh = state.sellers.find(s => s.id === currentSeller.id);
+    if (fresh) {
+      currentSeller = fresh;
+      localStorage.setItem('miniMarketSellerV7', JSON.stringify(currentSeller));
+    }
+    return currentSeller;
+  }
+
+  function payAndActivateAccess(customLabelText, onSuccessCallback) {
+    const seller = syncCurrentSellerFromState();
+    if (!seller) return;
+
+    const days = getSelectedDays();
+    const amount = calculateAmountForDays(selectedProdCurr, days);
+    const sym = CURR_SYMBOLS[selectedProdCurr];
+    const uahEq = convertToUAH(amount, selectedProdCurr);
+    const reqSummary = getFormattedRequisitesText();
+
+    const ok = confirm(
+      `Платёж за единый доступ на ${days} дн.: ${amount} ${sym} (${selectedProdCurr})` +
+      (selectedProdCurr !== 'UAH' ? ` [эквивалент ${uahEq} ₴]` : '') + `\n` +
+      `Реквизиты:\n${reqSummary}\n\n` +
+      `Нажмите «ОК» для проверки транзакции.`
+    );
+    if (!ok) return;
+
+    const txVerified = confirm('Подтверждение транзакции: платёж прошёл и подтверждён?');
+    if (!txVerified) {
+      alert('Транзакция не подтверждена. Доступ остаётся закрытым до успешной проверки оплаты.');
+      return;
+    }
+
+    const baseTime = Math.max(Date.now(), seller.paidUntil || 0);
+    const newExpiresAt = baseTime + days * DAY_MS;
+    seller.paidUntil = newExpiresAt;
+    seller.paymentVerified = true;
+
+    const receipt = {
+      receiptNo: String(Math.floor(1000 + Math.random() * 9000)),
+      date: new Date().toLocaleString('ru-RU'),
+      sellerId: seller.id,
+      sellerName: seller.name,
+      type: customLabelText || `Единый доступ (товары + реклама, ${days} дн.)`,
+      days,
+      expiresText: new Date(newExpiresAt).toLocaleString('ru-RU'),
+      amount,
+      uahEquivalent: uahEq,
+      currency: selectedProdCurr,
+      requisites: reqSummary,
+      seenByAuthor: false
+    };
+    state.payments.unshift(receipt);
+    saveState();
+    updateSellerView();
+
+    triggerActivationBoom(`💥 Бубух! Оплата ${amount} ${sym} подтверждена — доступ на ${days} дн. открыт!`);
+
+    if (typeof onSuccessCallback === 'function') {
+      onSuccessCallback(newExpiresAt, receipt);
+    } else {
+      openSellerReceiptModal(receipt);
+    }
+  }
+
+  function updateSellerView() {
+    updateRatesInfo();
+    const seller = syncCurrentSellerFromState();
+    if (!seller) {
+      document.getElementById('sellerAuthBlock').style.display = 'block';
+      document.getElementById('sellerDashboard').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('sellerAuthBlock').style.display = 'none';
+    document.getElementById('sellerDashboard').style.display = 'block';
+    document.getElementById('currentSellerName').innerText = seller.name;
+    document.getElementById('currentSellerContact').innerText = seller.contact;
+    updateProdFeeNotice();
+
+    const activeAccess = hasActiveSellerAccess(seller);
+    const remAccess = getRemainingText(seller.paidUntil || 0);
+    const statusEl = document.getElementById('sellerAccessStatusText');
+    const payBtn = document.getElementById('payActivateAccessBtn');
+    const plusBtn = document.getElementById('plusAddProductBtn');
+    const submitProdBtn = document.getElementById('submitProductBtn');
+    const submitAdBtn = document.getElementById('submitAdBtn');
+    const lockHint = document.getElementById('plusLockHint');
+
+    if (activeAccess) {
+      statusEl.innerHTML = `<span style="color:var(--success);">🟢 Доступ активен: осталось ${remAccess}</span>`;
+      payBtn.innerText = '⏱️ Продлить доступ';
+      plusBtn.disabled = false;
+      submitProdBtn.disabled = false;
+      submitAdBtn.disabled = false;
+      lockHint.innerText = 'Активно';
+      lockHint.style.color = 'var(--success)';
+    } else {
+      statusEl.innerHTML = `<span style="color:var(--danger);">🔒 Доступ закрыт (не оплачено или срок истёк)</span>`;
+      payBtn.innerText = '💳 Оплатить и открыть доступ';
+      plusBtn.disabled = true;
+      submitProdBtn.disabled = true;
+      submitAdBtn.disabled = true;
+      lockHint.innerText = 'Доступно после оплаты';
+      lockHint.style.color = 'var(--danger)';
+    }
+
+    const myProducts = state.products.filter(p => p.sellerId === seller.id);
+    document.getElementById('sellerProductsTable').innerHTML = myProducts.map(p => {
+      const sym = CURR_SYMBOLS[p.currency];
+      const rem = getRemainingText(p.expiresAt);
+      const isExpired = !rem;
+      const isShadow = isExpired || Boolean(p.hiddenBySeller);
+      const days = getSelectedDays();
+      const renewCost = calculateAmountForDays(p.currency, days);
+
+      let statusBadge = `<span class="status-active">🟢 На витрине: ${rem}</span>`;
+      if (isExpired) {
+        statusBadge = '<span class="status-shadow">🌑 В тени (время вышло)</span>';
+      } else if (p.hiddenBySeller) {
+        statusBadge = '<span class="status-shadow">🙈 Снят с витрины продавцом</span>';
+      }
+
+      return `
+        <tr class="${isShadow ? 'shadow-item' : ''}">
+          <td><b>${p.title}</b></td>
+          <td>${p.price} ${sym}</td>
+          <td>${statusBadge}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${isExpired
+              ? `<button class="btn btn-success" style="padding:6px 10px; font-size:12px;" onclick="renewItem('product', ${p.id})">Продлить ${days}д (${renewCost} ${sym})</button>`
+              : `<button class="btn btn-outline" style="padding:6px 10px; font-size:12px;" onclick="toggleHideProduct(${p.id})">${p.hiddenBySeller ? 'Вернуть на витрину' : 'Убрать с витрины'}</button>`}
+            <button class="btn btn-danger" onclick="deleteProduct(${p.id})">Удалить</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="4">Вы еще не выкладывали товары.</td></tr>';
+
+    const myAds = state.ads.filter(a => a.sellerId === seller.id);
+    document.getElementById('sellerAdsTable').innerHTML = myAds.map(a => {
+      const sym = CURR_SYMBOLS[a.currency];
+      const rem = getRemainingText(a.expiresAt);
+      const isShadow = !rem;
+      const days = getSelectedDays();
+      const renewCost = calculateAmountForDays(a.currency, days);
+      const fmtLabel = a.format === 'video' ? '[Видео]' : (a.format === 'audio' ? '[Аудио]' : '[Строка]');
+
+      return `
+        <tr class="${isShadow ? 'shadow-item' : ''}">
+          <td><b>${fmtLabel}</b> ${a.text}</td>
+          <td>
+            ${isShadow
+              ? '<span class="status-shadow">🌑 В тени (время вышло)</span>'
+              : `<span class="status-active">🟢 Активна: ${rem}</span>`}
+          </td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${isShadow
+              ? `<button class="btn btn-warning" style="padding:6px 10px; font-size:12px;" onclick="renewItem('ad', ${a.id})">Продлить ${days}д (${renewCost} ${sym})</button>`
+              : ''}
+            <button class="btn btn-danger" onclick="deleteAd(${a.id})">Удалить</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="3">У вас нет рекламных объявлений.</td></tr>';
+
+    const myReceipts = state.payments.filter(p => p.sellerId === seller.id);
+    document.getElementById('sellerReceiptsTable').innerHTML = myReceipts.map(r => `
+      <tr>
+        <td>№${r.receiptNo}</td>
+        <td>${r.date}</td>
+        <td>${r.type}</td>
+        <td><b>${r.amount} ${CURR_SYMBOLS[r.currency]}</b></td>
+        <td>${r.expiresText}</td>
+        <td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="openSavedReceipt('${r.receiptNo}')">Открыть чек</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="6">Оплаченных квитанций пока нет.</td></tr>';
+
+    const myClients = state.orders.filter(o => o.sellerIds && o.sellerIds.includes(seller.id));
+    document.getElementById('sellerClientsTable').innerHTML = myClients.map(o => {
+      const badgeHtml = o.type === 'callback'
+        ? '<span class="status-call">📞 Заказан звонок</span>'
+        : '<span class="status-order">📦 Заказ оформлен</span>';
+      const deliveryOrComment = o.type === 'callback'
+        ? `<b>Комментарий:</b> ${o.comment}`
+        : `<b>${o.deliveryMethod}:</b> ${o.deliveryAddress}`;
+
+      const sellerItems = (o.items || []).filter(i => i.sellerId === seller.id);
+      const itemsText = sellerItems.length > 0
+        ? sellerItems.map(i => `${i.title} — ${i.qty} шт. (${i.price * i.qty} ${CURR_SYMBOLS[i.currency] || '₴'})`).join('<br>')
+        : 'Без выбранного товара в корзинке';
+
+      return `
+        <tr>
+          <td>${o.date}<br>${badgeHtml}</td>
+          <td><b>${o.buyerName}</b><br>${o.buyerContact}</td>
+          <td>${deliveryOrComment}</td>
+          <td>${itemsText}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="4">Пока нет заказов или запросов на звонок.</td></tr>';
+  }
+
+  function openSavedReceipt(receiptNo) {
+    const r = state.payments.find(p => p.receiptNo === receiptNo);
+    if (r) openSellerReceiptModal(r);
+  }
+
+  function addProduct() {
+    const seller = syncCurrentSellerFromState();
+    if (!hasActiveSellerAccess(seller)) {
+      alert('Сначала оплатите период и дождитесь подтверждения транзакции — тогда откроется кнопка «+ Выложить товар».');
+      return;
+    }
+
+    const title = document.getElementById('prodTitle').value.trim();
+    const price = parseFloat(document.getElementById('prodPrice').value);
+    const desc = document.getElementById('prodDesc').value.trim();
+    const urlInput = document.getElementById('prodImageUrl').value.trim();
+    const fileInput = document.getElementById('prodImageFile');
+
+    if (!title || !price || price <= 0) {
+      alert('Укажите название и цену товара!');
+      return;
+    }
+
+    const finalize = (imgData) => {
+      state.products.unshift({
+        id: Date.now(),
+        sellerId: seller.id,
+        sellerName: seller.name,
+        title,
+        price,
+        currency: selectedProdCurr,
+        desc: desc || 'Описание не указано',
+        img: imgData,
+        expiresAt: seller.paidUntil,
+        hiddenBySeller: false
+      });
+
+      saveState();
+      document.getElementById('prodTitle').value = '';
+      document.getElementById('prodPrice').value = '';
+      document.getElementById('prodDesc').value = '';
+      document.getElementById('prodImageUrl').value = '';
+      fileInput.value = '';
+      updateSellerView();
+      alert('Товар выложен на витрину!');
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => finalize(e.target.result);
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      finalize(urlInput || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=60');
+    }
+  }
+
+  function toggleHideProduct(id) {
+    const prod = state.products.find(p => p.id === id);
+    if (!prod) return;
+    prod.hiddenBySeller = !prod.hiddenBySeller;
+    saveState();
+    updateSellerView();
+  }
+
+  function addAd() {
+    const seller = syncCurrentSellerFromState();
+    if (!hasActiveSellerAccess(seller)) {
+      alert('Сначала оплатите период и дождитесь подтверждения транзакции.');
+      return;
+    }
+
+    const format = document.getElementById('adFormatSelect').value;
+    const text = document.getElementById('adText').value.trim();
+    const link = document.getElementById('adLink').value.trim();
+    const fileInput = document.getElementById('adMediaFile');
+
+    if (!text) {
+      alert('Введите текст или название рекламного объявления!');
+      return;
+    }
+
+    const publishAd = (mediaData) => {
+      state.ads.unshift({
+        id: Date.now(),
+        sellerId: seller.id,
+        sellerName: seller.name,
+        format,
+        text,
+        link: format === 'text' ? link : '',
+        mediaData: mediaData || '',
+        currency: selectedProdCurr,
+        expiresAt: seller.paidUntil
+      });
+
+      saveState();
+      document.getElementById('adText').value = '';
+      document.getElementById('adLink').value = '';
+      fileInput.value = '';
+      renderTicker();
+      renderMediaAds();
+      updateSellerView();
+      triggerActivationBoom('🎬 Реклама подключена к режиму показа!');
+    };
+
+    if (format === 'audio' || format === 'video') {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        alert(`Выберите ${format === 'video' ? 'видеофайл' : 'аудиофайл'} для рекламы!`);
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        alert('Для локального теста выберите файл до 12 МБ.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => publishAd(e.target.result);
+      reader.readAsDataURL(file);
+    } else {
+      publishAd('');
+    }
+  }
+
+  function renewItem(type, id) {
+    const item = type === 'product'
+      ? state.products.find(p => p.id === id)
+      : state.ads.find(a => a.id === id);
+    if (!item) return;
+
+    selectCurrency('prod', item.currency || 'UAH');
+    const days = getSelectedDays();
+    const label = type === 'product'
+      ? `Продление товара «${item.title}» (${days} дн.)`
+      : `Продление рекламы (${days} дн.)`;
+
+    payAndActivateAccess(label, (newExpiresAt, receipt) => {
+      item.expiresAt = newExpiresAt;
+      if (type === 'product') item.hiddenBySeller = false;
+      saveState();
+      renderTicker();
+      renderMediaAds();
+      updateSellerView();
+      openSellerReceiptModal(receipt);
+    });
+  }
+
+  function deleteProduct(id) {
+    state.products = state.products.filter(p => p.id !== id);
+    saveState();
+    updateSellerView();
+  }
+
+  function deleteAd(id) {
+    state.ads = state.ads.filter(a => a.id !== id);
+    saveState();
+    renderTicker();
+    renderMediaAds();
+    updateSellerView();
+  }
+
+  function selectRequisitesMode(mode) {
+    selectedReqMode = mode;
+    document.querySelectorAll('#reqModeSwitch .currency-option').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.mode === mode);
+    });
+    document.getElementById('reqFieldsCard').style.display = mode === 'card' ? 'grid' : 'none';
+    document.getElementById('reqFieldsIban').style.display = mode === 'iban' ? 'grid' : 'none';
+    document.getElementById('reqFieldsCustom').style.display = mode === 'custom' ? 'block' : 'none';
+  }
+
+  function toggleOtherBankInput(prefix) {
+    if (prefix === 'card') {
+      const val = document.getElementById('cfgCardBank').value;
+      document.getElementById('cfgCardOtherBankWrap').style.display = val === 'other' ? 'block' : 'none';
+    } else {
+      const val = document.getElementById('cfgIbanBank').value;
+      document.getElementById('cfgIbanOtherBankWrap').style.display = val === 'other' ? 'block' : 'none';
+    }
+  }
+
+  function renderAuthorPanel() {
+    const s = state.settings;
+    const r = s.requisites || {};
+    document.getElementById('cfgFeeUAH').value = s.feeUAH;
+    document.getElementById('cfgDurationDays').value = s.durationDays;
+    document.getElementById('cfgRateUSD').value = s.rateUSD;
+    document.getElementById('cfgRateEUR').value = s.rateEUR;
+    document.getElementById('cfgAuthorPassword').value = s.authorPassword;
+
+    const cBank = r.cardBank || 'ПриватБанк';
+    if (KNOWN_BANKS.includes(cBank)) {
+      document.getElementById('cfgCardBank').value = cBank;
+      document.getElementById('cfgCardOtherBank').value = '';
+    } else {
+      document.getElementById('cfgCardBank').value = 'other';
+      document.getElementById('cfgCardOtherBank').value = r.cardOtherBank || cBank;
+    }
+    toggleOtherBankInput('card');
+    document.getElementById('cfgCardNumber').value = r.cardNumber || '';
+    document.getElementById('cfgCardHolder').value = r.cardHolder || '';
+
+    const iBank = r.ibanBank || 'ПриватБанк';
+    if (KNOWN_BANKS.includes(iBank)) {
+      document.getElementById('cfgIbanBank').value = iBank;
+      document.getElementById('cfgIbanOtherBank').value = '';
+    } else {
+      document.getElementById('cfgIbanBank').value = 'other';
+      document.getElementById('cfgIbanOtherBank').value = r.ibanOtherBank || iBank;
+    }
+    toggleOtherBankInput('iban');
+    document.getElementById('cfgIbanRecipient').value = r.ibanRecipient || '';
+    document.getElementById('cfgIbanAccount').value = r.ibanAccount || '';
+    document.getElementById('cfgIbanTaxId').value = r.ibanTaxId || '';
+    document.getElementById('cfgIbanPurpose').value = r.ibanPurpose || '';
+
+    document.getElementById('cfgCustomRequisites').value = r.customText || s.paymentDetails || '';
+
+    selectRequisitesMode(r.mode || 'card');
+
+    const latestBox = document.getElementById('authorLatestIncomeBox');
+    if (state.payments.length > 0) {
+      const last = state.payments[0];
+      const eqText = last.currency !== 'UAH' && last.uahEquivalent ? ` (≈ ${last.uahEquivalent} ₴)` : '';
+      latestBox.style.display = 'flex';
+      latestBox.innerHTML = `
+        <div>
+          <b>✅ Последнее поступление:</b> +${last.amount} ${CURR_SYMBOLS[last.currency]} (${last.currency})${eqText} от <b>${last.sellerName}</b> — ${last.type}
+        </div>
+        <span style="font-size:12px;">${last.date}</span>
+      `;
+    } else {
+      latestBox.style.display = 'none';
+    }
+
+    let incUAH = 0, incUSD = 0, incEUR = 0, totalUAHEq = 0;
+    state.payments.forEach(p => {
+      if (p.currency === 'UAH') incUAH += p.amount;
+      if (p.currency === 'USD') incUSD += p.amount;
+      if (p.currency === 'EUR') incEUR += p.amount;
+      totalUAHEq += p.uahEquivalent || convertToUAH(p.amount, p.currency);
+    });
+
+    document.getElementById('authorStatsGrid').innerHTML = `
+      <div class="stat-card"><div>Продавцов</div><div class="stat-val">${state.sellers.length}</div></div>
+      <div class="stat-card"><div>Поступления (₴)</div><div class="stat-val">${incUAH} ₴</div></div>
+      <div class="stat-card"><div>Поступления ($ / €)</div><div class="stat-val">$${incUSD.toFixed(2)} / €${incEUR.toFixed(2)}</div></div>
+      <div class="stat-card"><div>Итого в эквиваленте ₴</div><div class="stat-val">${totalUAHEq.toFixed(2)} ₴</div></div>
+    `;
+
+    document.getElementById('authorPaymentsTable').innerHTML = state.payments.map(p => {
+      const eqText = p.currency !== 'UAH' && p.uahEquivalent ? ` <span style="font-size:12px; color:var(--muted);">(≈ ${p.uahEquivalent} ₴)</span>` : '';
+      return `
+        <tr>
+          <td>№${p.receiptNo}</td>
+          <td>${p.date}</td>
+          <td>${p.sellerName}</td>
+          <td>${p.type}</td>
+          <td><b>+${p.amount} ${CURR_SYMBOLS[p.currency]}</b>${eqText}</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="5">Оплат пока не было.</td></tr>';
+
+    document.getElementById('authorCommentsModeration').innerHTML = state.comments.map(c => `
+      <div class="comment-item" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><strong>${c.author}</strong> (${c.date}): ${c.text}</div>
+        <button class="btn btn-danger" onclick="deleteComment(${c.id})">Удалить</button>
+      </div>
+    `).join('') || '<p style="color:var(--muted); font-size:14px;">Отзывов нет.</p>';
+  }
+
+  function deleteComment(id) {
+    state.comments = state.comments.filter(c => c.id !== id);
+    saveState();
+    renderAuthorPanel();
+  }
+
+  function saveAuthorSettings() {
+    const newPwd = document.getElementById('cfgAuthorPassword').value.trim();
+    if (!newPwd) {
+      alert('Код безопасности не может быть пустым!');
+      return;
+    }
+    state.settings.feeUAH = parseFloat(document.getElementById('cfgFeeUAH').value) || 20;
+    state.settings.durationDays = parseInt(document.getElementById('cfgDurationDays').value, 10) || 3;
+    state.settings.rateUSD = parseFloat(document.getElementById('cfgRateUSD').value) || 41.5;
+    state.settings.rateEUR = parseFloat(document.getElementById('cfgRateEUR').value) || 45.0;
+    state.settings.authorPassword = newPwd;
+
+    state.settings.requisites = {
+      mode: selectedReqMode,
+      cardBank: document.getElementById('cfgCardBank').value,
+      cardOtherBank: document.getElementById('cfgCardOtherBank').value.trim(),
+      cardNumber: document.getElementById('cfgCardNumber').value.trim(),
+      cardHolder: document.getElementById('cfgCardHolder').value.trim(),
+      ibanBank: document.getElementById('cfgIbanBank').value,
+      ibanOtherBank: document.getElementById('cfgIbanOtherBank').value.trim(),
+      ibanRecipient: document.getElementById('cfgIbanRecipient').value.trim(),
+      ibanAccount: document.getElementById('cfgIbanAccount').value.trim(),
+      ibanTaxId: document.getElementById('cfgIbanTaxId').value.trim(),
+      ibanPurpose: document.getElementById('cfgIbanPurpose').value.trim(),
+      customText: document.getElementById('cfgCustomRequisites').value.trim()
+    };
+    state.settings.paymentDetails = getFormattedRequisitesText();
+
+    saveState();
+    renderAuthorPanel();
+    updateRatesInfo();
+    updateProdFeeNotice();
+    alert('Базовый тариф, курсы, реквизиты и код безопасности сохранены — тексты и расчёты обновлены!');
+  }
+
+  function simulateTimePass() {
+    const shift = (state.settings.durationDays || 3) * DAY_MS + 60000;
+    state.products.forEach(p => { p.expiresAt -= shift; });
+    state.ads.forEach(a => { a.expiresAt -= shift; });
+    state.sellers.forEach(s => {
+      if (s.paidUntil) s.paidUntil -= shift;
+    });
+    saveState();
+    renderTicker();
+    renderMediaAds();
+    updateSellerView();
+    alert('Время перемотано на оплаченный срок вперёд! Размещения ушли «в тень».');
+  }
+
+  updateCartBadge();
+  updateAuthorAlertBadge();
+  renderTicker();
+  renderMediaAds();
+  renderProducts();
+  renderComments();
+  updateRatesInfo();
+  schedulePeekMascot();
+</script>
+
+</body>
+  </html>
